@@ -29,8 +29,9 @@ return [
     // (the dispatcher then fails + supersedes it). null disables the orphan guard.
     'orphan_grace_seconds' => 60,
 
-    // Finished runs older than this are removed by `model:prune`. null = keep forever.
-    'retention_days' => env('TASK_RUNS_RETENTION_DAYS'),
+    // Finished runs older than this are removed by `model:prune`, except the last run of each type,
+    // subject and status. null = keep forever.
+    'retention_days' => env('TASK_RUNS_RETENTION_DAYS', 90),
 
     'history_limit' => (int) env('TASK_RUNS_HISTORY_LIMIT', 30),
 

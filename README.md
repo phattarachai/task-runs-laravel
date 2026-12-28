@@ -276,9 +276,13 @@ name is never hardcoded twice.
 
 ## Pruning
 
-Neither of this package's ancestors pruned, and their tables grew forever. Set `retention_days` and finished runs
-older than that are removed daily via `model:prune` (the scheduler entry is registered for you). Active runs are
-never pruned; `null` keeps everything.
+Neither of this package's ancestors pruned, and their tables grew forever. Finished runs older than `retention_days`
+(90 by default) are removed daily via `model:prune`; the scheduler entry is registered for you. Active runs are never
+pruned, and neither is the last run of each type, subject and status, so "when did this last succeed" always has an
+answer. `null` keeps everything.
+
+A config published before 90 became the default still says `env('TASK_RUNS_RETENTION_DAYS')`: set that variable, or add
+the default yourself.
 
 ## Extending the model
 
@@ -298,7 +302,7 @@ See [`config/task-runs.php`](config/task-runs.php) — every key is documented i
 | `queues` / `default_queue` | `[]` / `null` | per-type queue routing |
 | `connections` | `[]` | queue → connection map, `'*'` fallback |
 | `orphan_grace_seconds` | `60` | idle window before an empty queue means the job is gone (`null` disables) |
-| `retention_days` | `null` | prune finished runs after N days |
+| `retention_days` | `90` | prune finished runs after N days (`null` = keep forever) |
 | `history_limit` | `30` | rows in the history section |
 | `progress_limit` | `200` | ceiling on the narration trail per run (`null` = unbounded) |
 | `runnable` | `null` | whitelist for `POST /tasks/run/{type}` |

@@ -98,10 +98,11 @@ test('the trail goes away with the row when the run is pruned', function (): voi
     $run->markSuccess();
 
     TaskRun::query()->whereKey($run->id)->update(['created_at' => now()->subDays(8)]);
+    TaskRun::query()->create(['type' => $run->type, 'status' => $run->status]);
 
     $this->artisan('model:prune', ['--model' => [TaskRun::class]])->assertSuccessful();
 
-    expect(TaskRun::query()->count())->toBe(0);
+    expect(TaskRun::query()->whereKey($run->id)->exists())->toBeFalse();
 });
 
 test('reportProgress broadcasts the new entry with the run id and status when enabled', function (): void {
