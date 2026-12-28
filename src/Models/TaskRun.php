@@ -208,9 +208,17 @@ class TaskRun extends Model
             return static::query()->whereRaw('1 = 0');
         }
 
+        // Selected through a derived table: MySQL refuses a DELETE that reads its own table directly.
+        $lastRuns = static::query()
+            ->selectRaw('max(id) as id')
+            ->whereNotIn('status', [self::QUEUED, self::RUNNING])
+            ->groupBy('type', 'subject_type', 'subject_id', 'status')
+            ->toBase();
+
         return static::query()
             ->whereNotIn('status', [self::QUEUED, self::RUNNING])
-            ->where('created_at', '<', now()->subDays((int) $days));
+            ->where('created_at', '<', now()->subDays((int) $days))
+            ->whereNotIn('id', $this->getConnection()->query()->select('id')->fromSub($lastRuns, 'last_runs'));
     }
 
     /**
